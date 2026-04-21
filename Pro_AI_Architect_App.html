@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro AI Business Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #030508;
+    --bg-deep: #060b12;
+    --bg-surface: #0a1220;
+    --bg-card: #0d1826;
+    --bg-elevated: #101f30;
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff006e;
+    --neon-purple: #bf00ff;
+    --neon-green: #00ff88;
+    --neon-gold: #ffd700;
+    --neon-orange: #ff6a00;
+    --text-primary: #e8f4f8;
+    --text-secondary: #7ab3c8;
+    --text-muted: #3a6478;
+    --border-dim: #0d2535;
+    --border-glow: rgba(0,245,255,0.3);
+    --shadow-cyan: 0 0 20px rgba(0,245,255,0.15), 0 0 60px rgba(0,245,255,0.05);
+    --shadow-pink: 0 0 20px rgba(255,0,110,0.2), 0 0 60px rgba(255,0,110,0.05);
+    --glow-text-cyan: 0 0 10px rgba(0,245,255,0.8), 0 0 30px rgba(0,245,255,0.4);
+    --glow-text-pink: 0 0 10px rgba(255,0,110,0.8), 0 0 30px rgba(255,0,110,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,245,255,0.04) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 90% 80%, rgba(191,0,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCANLINE OVERLAY ── */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--neon-cyan);
+    transform: rotate(45deg);
+    position: relative;
+    box-shadow: 0 0 20px rgba(0,245,255,0.4), inset 0 0 15px rgba(0,245,255,0.1);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  .logo-icon::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(0,245,255,0.5);
+    transform: rotate(0deg);
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,245,255,0.4), inset 0 0 15px rgba(0,245,255,0.1); }
+    50% { box-shadow: 0 0 40px rgba(0,245,255,0.7), inset 0 0 25px rgba(0,245,255,0.2); }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-text-cyan);
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-secondary);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 10px;
+    opacity: 0.8;
+  }
+
+  .header-line {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    margin: 24px auto;
+  }
+
+  /* ── STEP PROGRESS ── */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0 auto 48px;
+    max-width: 500px;
+  }
+
+  .step-dot {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.4s ease;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .step-dot.active {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0,245,255,0.5);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .step-dot.done {
+    border-color: var(--neon-green);
+    background: rgba(0,255,136,0.1);
+    color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(0,255,136,0.4);
+  }
+
+  .step-connector {
+    flex: 1;
+    height: 2px;
+    background: var(--border-dim);
+    max-width: 80px;
+    transition: background 0.4s ease;
+  }
+
+  .step-connector.done {
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+    box-shadow: 0 0 6px rgba(0,245,255,0.4);
+  }
+
+  .step-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0.6;
+  }
+
+  .card-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: var(--neon-cyan);
+    border-style: solid;
+    opacity: 0.5;
+  }
+  .card-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .card-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .card-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .card-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+  /* ── FORM STEPS ── */
+  .step-panel { display: none; animation: fadeIn 0.5s ease; }
+  .step-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .field-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  /* ── NICHE GRID ── */
+  .niche-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .niche-card {
+    border: 1px solid var(--border-dim);
+    background: var(--bg-surface);
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .niche-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .niche-card:hover { border-color: var(--neon-cyan); transform: translateY(-2px); }
+  .niche-card:hover::before { opacity: 1; background: rgba(0,245,255,0.04); }
+
+  .niche-card.selected {
+    border-color: var(--neon-cyan);
+    background: rgba(0,245,255,0.07);
+    box-shadow: 0 0 20px rgba(0,245,255,0.15), inset 0 0 20px rgba(0,245,255,0.04);
+  }
+
+  .niche-card.selected .niche-icon { text-shadow: 0 0 20px rgba(0,245,255,0.8); }
+
+  .niche-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+    transition: text-shadow 0.3s;
+  }
+
+  .niche-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .niche-card.selected .niche-name { color: var(--neon-cyan); }
+
+  /* ── TEXT INPUTS ── */
+  .cyber-input {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    padding: 14px 18px;
+    outline: none;
+    transition: all 0.3s;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .cyber-input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 0 1px rgba(0,245,255,0.2), 0 0 20px rgba(0,245,255,0.1);
+    background: rgba(0,245,255,0.02);
+  }
+
+  .cyber-input::placeholder { color: var(--text-muted); }
+
+  .cyber-select {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2300f5ff' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    padding-right: 44px;
+  }
+
+  .cyber-select option { background: var(--bg-deep); }
+
+  /* ── GOALS RADIO ── */
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .goal-option {
+    border: 1px solid var(--border-dim);
+    background: var(--bg-surface);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: 2px;
+  }
+
+  .goal-option:hover { border-color: var(--neon-pink); background: rgba(255,0,110,0.04); }
+
+  .goal-option input[type="radio"] { display: none; }
+
+  .goal-option.selected {
+    border-color: var(--neon-pink);
+    background: rgba(255,0,110,0.07);
+    box-shadow: 0 0 15px rgba(255,0,110,0.1);
+  }
+
+  .goal-radio-dot {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .goal-option.selected .goal-radio-dot {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 8px rgba(255,0,110,0.5);
+  }
+
+  .goal-option.selected .goal-radio-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(255,0,110,0.8);
+  }
+
+  .goal-text { flex: 1; }
+  .goal-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .goal-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .goal-option.selected .goal-title { color: var(--neon-pink); }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .btn:hover::before { opacity: 1; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(0,245,255,0.05));
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.15), inset 0 0 15px rgba(0,245,255,0.05);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 30px rgba(0,245,255,0.3), inset 0 0 25px rgba(0,245,255,0.08);
+    background: linear-gradient(135deg, rgba(0,245,255,0.2), rgba(0,245,255,0.08));
+  }
+
+  .btn-accent {
+    background: linear-gradient(135deg, rgba(255,0,110,0.15), rgba(255,0,110,0.05));
+    border: 1px solid var(--neon-pink);
+    color: var(--neon-pink);
+    box-shadow: 0 0 20px rgba(255,0,110,0.15);
+  }
+  .btn-accent:hover {
+    box-shadow: 0 0 30px rgba(255,0,110,0.3), inset 0 0 25px rgba(255,0,110,0.08);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--text-muted);
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
+
+  .btn-green {
+    background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,255,136,0.05));
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0,255,136,0.15);
+  }
+  .btn-green:hover { box-shadow: 0 0 30px rgba(0,255,136,0.3); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+    border: 1px solid var(--neon-gold);
+    color: var(--neon-gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.15);
+  }
+  .btn-gold:hover { box-shadow: 0 0 30px rgba(255,215,0,0.3); }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ── OUTPUT PANEL ── */
+  #output-panel { display: none; }
+  #output-panel.visible { display: block; animation: fadeIn 0.6s ease; }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .output-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    letter-spacing: 3px;
+    text-shadow: var(--glow-text-cyan);
+    text-transform: uppercase;
+  }
+
+  .output-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ── SECTION BLOCKS ── */
+  .section-block {
+    margin-bottom: 28px;
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    background: var(--bg-elevated);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .section-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--bg-card);
+    background: var(--neon-cyan);
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+  }
+
+  .section-body { padding: 20px; }
+
+  .workflow-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .workflow-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .workflow-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+  }
+
+  .workflow-content { flex: 1; }
+
+  .workflow-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .workflow-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .workflow-tool {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--neon-green);
+    padding: 2px 8px;
+    margin: 2px 4px 2px 0;
+    letter-spacing: 1px;
+  }
+
+  /* ── PROMPT BOX ── */
+  .prompt-block {
+    background: var(--bg-deep);
+    border: 1px solid rgba(191,0,255,0.2);
+    border-left: 3px solid var(--neon-purple);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    position: relative;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .prompt-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--neon-purple);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .prompt-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copy-prompt-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(191,0,255,0.1);
+    border: 1px solid rgba(191,0,255,0.3);
+    color: var(--neon-purple);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .copy-prompt-btn:hover { background: rgba(191,0,255,0.2); box-shadow: 0 0 10px rgba(191,0,255,0.3); }
+  .copy-prompt-btn.copied { color: var(--neon-green); border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.1); }
+
+  /* ── ACTION PLAN ── */
+  .action-plan-item {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-dim);
+    align-items: flex-start;
+  }
+  .action-plan-item:last-child { border-bottom: none; }
+
+  .action-week {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--bg-card);
+    background: var(--neon-gold);
+    padding: 4px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  .action-content { flex: 1; }
+
+  .action-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .action-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── KPI METRICS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    padding: 16px;
+    text-align: center;
+    border-radius: 2px;
+  }
+
+  .kpi-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--neon-pink);
+    text-shadow: var(--glow-text-pink);
+    margin-bottom: 4px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 14px 24px;
+    z-index: 9999;
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    border-radius: 2px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── FLICKER ANIMATION ── */
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.85; }
+    97% { opacity: 1; }
+    98% { opacity: 0.9; }
+  }
+
+  .flicker { animation: flicker 8s infinite; }
+
+  /* ── LOADING ── */
+  .generating-msg {
+    text-align: center;
+    padding: 40px;
+    display: none;
+  }
+  .generating-msg.active { display: block; }
+
+  .gen-dots span {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    color: var(--neon-cyan);
+    animation: dot-pulse 1.4s infinite;
+    text-shadow: var(--glow-text-cyan);
+  }
+  .gen-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .gen-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-pulse {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card { padding: 24px 20px; }
+    .niche-grid { grid-template-columns: repeat(2, 1fr); }
+    .btn { font-size: 9px; padding: 12px 16px; letter-spacing: 1px; }
+    h1 { letter-spacing: 2px; }
+    .output-actions { gap: 6px; }
+  }
+
+  /* ── RESTART BUTTON ── */
+  .restart-row {
+    text-align: center;
+    padding: 24px 0 48px;
+  }
+
+  /* ── DIVIDER ── */
+  .cyber-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .cyber-divider::before, .cyber-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-dim);
+  }
+  .cyber-divider span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  /* ── SYSTEM TAG ── */
+  .sys-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    background: rgba(0,245,255,0.05);
+    border: 1px solid rgba(0,245,255,0.15);
+    color: var(--neon-cyan);
+    padding: 3px 8px;
+    display: inline-block;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  .badge-niche {
+    background: rgba(255,0,110,0.08);
+    border: 1px solid rgba(255,0,110,0.25);
+    color: var(--neon-pink);
+  }
+
+  .badge-goal {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.25);
+    color: var(--neon-gold);
+  }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<div class="container">
+  <header>
+    <div class="logo-mark">
+      <div class="logo-icon"></div>
+    </div>
+    <h1 class="flicker">Pro AI Business Architect</h1>
+    <p class="subtitle">// Neural-Powered Workflow Intelligence System //</p>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- STEP PROGRESS -->
+  <div class="progress-bar" id="progress-bar">
+    <div class="step-dot active" id="dot-1">1<span class="step-label">NICHE</span></div>
+    <div class="step-connector" id="conn-1"></div>
+    <div class="step-dot" id="dot-2">2<span class="step-label">AUDIENCE</span></div>
+    <div class="step-connector" id="conn-2"></div>
+    <div class="step-dot" id="dot-3">3<span class="step-label">GOAL</span></div>
+    <div class="step-connector" id="conn-3"></div>
+    <div class="step-dot" id="dot-4">4<span class="step-label">GENERATE</span></div>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card" id="form-card">
+    <div class="card-corner tl"></div>
+    <div class="card-corner tr"></div>
+    <div class="card-corner bl"></div>
+    <div class="card-corner br"></div>
+
+    <!-- STEP 1: NICHE -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-title">// Step 01 — Select Your Niche</div>
+      <p class="step-desc">Choose the business model that best describes your operation. Each path unlocks a unique AI automation strategy tailored to your industry.</p>
+
+      <span class="field-label">[ Business Model Matrix ]</span>
+      <div class="niche-grid">
+        <div class="niche-card" data-value="ecommerce" onclick="selectNiche(this)">
+          <span class="niche-icon">🛒</span>
+          <div class="niche-name">E-Commerce</div>
+        </div>
+        <div class="niche-card" data-value="local" onclick="selectNiche(this)">
+          <span class="niche-icon">📍</span>
+          <div class="niche-name">Local Business</div>
+        </div>
+        <div class="niche-card" data-value="agency" onclick="selectNiche(this)">
+          <span class="niche-icon">🏛️</span>
+          <div class="niche-name">Agency</div>
+        </div>
+        <div class="niche-card" data-value="saas" onclick="selectNiche(this)">
+          <span class="niche-icon">⚙️</span>
+          <div class="niche-name">SaaS / Tech</div>
+        </div>
+        <div class="niche-card" data-value="freelancer" onclick="selectNiche(this)">
+          <span class="niche-icon">💻</span>
+          <div class="niche-name">Freelancer</div>
+        </div>
+        <div class="niche-card" data-value="coach" onclick="selectNiche(this)">
+          <span class="niche-icon">🎓</span>
+          <div class="niche-name">Coach / Creator</div>
+        </div>
+      </div>
+
+      <span class="field-label">[ Business Name / Brand ]</span>
+      <input type="text" id="biz-name" class="cyber-input" placeholder="Enter your business name..." maxlength="60">
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goStep(2)" id="btn-step1">NEXT STEP →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: AUDIENCE -->
+    <div class="step-panel" id="step-2">
+      <div class="step-title">// Step 02 — Define Target Audience</div>
+      <p class="step-desc">Precision targeting is the foundation of all effective AI automation. Define who you are serving.</p>
+
+      <span class="field-label">[ Primary Audience Descriptor ]</span>
+      <input type="text" id="audience" class="cyber-input" placeholder="e.g. Small business owners aged 30-45, fitness enthusiasts..." maxlength="120">
+
+      <span class="field-label">[ Industry / Sub-Niche ]</span>
+      <input type="text" id="sub-niche" class="cyber-input" placeholder="e.g. Sustainable fashion, B2B software, Real estate..." maxlength="80">
+
+      <span class="field-label">[ Audience Size (optional) ]</span>
+      <select id="audience-size" class="cyber-input cyber-select">
+        <option value="">— Select audience scale —</option>
+        <option value="nano">Nano (under 1K customers)</option>
+        <option value="small">Small (1K – 10K)</option>
+        <option value="medium">Medium (10K – 100K)</option>
+        <option value="large">Large (100K+)</option>
+      </select>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(1)">← BACK</button>
+        <button class="btn btn-primary" onclick="goStep(3)">NEXT STEP →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: GOAL -->
+    <div class="step-panel" id="step-3">
+      <div class="step-title">// Step 03 — Set Primary Goal</div>
+      <p class="step-desc">Your strategic objective determines which AI workflows, automation tools, and prompts get deployed.</p>
+
+      <span class="field-label">[ Mission Objective ]</span>
+      <div class="goals-grid" id="goals-grid">
+        <label class="goal-option" onclick="selectGoal(this)" data-value="leads">
+          <input type="radio" name="goal" value="leads">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Generate Leads</div>
+            <div class="goal-desc">Attract, capture, and qualify new prospects at scale</div>
+          </div>
+        </label>
+        <label class="goal-option" onclick="selectGoal(this)" data-value="sales">
+          <input type="radio" name="goal" value="sales">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Increase Sales</div>
+            <div class="goal-desc">Convert more traffic into paying customers</div>
+          </div>
+        </label>
+        <label class="goal-option" onclick="selectGoal(this)" data-value="content">
+          <input type="radio" name="goal" value="content">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Scale Content</div>
+            <div class="goal-desc">Produce high-volume, on-brand content faster</div>
+          </div>
+        </label>
+        <label class="goal-option" onclick="selectGoal(this)" data-value="retention">
+          <input type="radio" name="goal" value="retention">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Improve Retention</div>
+            <div class="goal-desc">Keep customers engaged and reduce churn</div>
+          </div>
+        </label>
+        <label class="goal-option" onclick="selectGoal(this)" data-value="ops">
+          <input type="radio" name="goal" value="ops">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Automate Ops</div>
+            <div class="goal-desc">Eliminate manual tasks, reclaim 10+ hrs/week</div>
+          </div>
+        </label>
+        <label class="goal-option" onclick="selectGoal(this)" data-value="brand">
+          <input type="radio" name="goal" value="brand">
+          <div class="goal-radio-dot"></div>
+          <div class="goal-text">
+            <div class="goal-title">Build Brand</div>
+            <div class="goal-desc">Establish authority and grow brand awareness</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(2)">← BACK</button>
+        <button class="btn btn-accent" onclick="generatePlan()" id="btn-generate">⚡ GENERATE AI PLAN</button>
+      </div>
+    </div>
+
+    <!-- GENERATING -->
+    <div class="generating-msg" id="generating">
+      <div class="gen-dots"><span>●</span><span>●</span><span>●</span></div>
+      <p style="font-family:'Share Tech Mono';font-size:12px;color:var(--text-secondary);margin-top:16px;letter-spacing:2px;">ANALYZING INPUTS · BUILDING NEURAL PATHS · COMPILING STRATEGY</p>
+    </div>
+  </div>
+
+  <!-- OUTPUT PANEL -->
+  <div id="output-panel">
+    <div class="card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+
+      <div class="output-header">
+        <div>
+          <div class="output-title">// AI Action Plan</div>
+          <div style="margin-top:8px;" id="plan-meta"></div>
+        </div>
+        <div class="output-actions">
+          <button class="btn btn-green" onclick="copyToClipboard()" style="flex:none;min-width:0;">📋 COPY</button>
+          <button class="btn btn-gold" onclick="downloadPDF()" style="flex:none;min-width:0;">⬇ PDF</button>
+        </div>
+      </div>
+
+      <div id="plan-content"></div>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn btn-ghost" onclick="restart()" style="max-width:280px;margin:0 auto;display:block;">↺ BUILD ANOTHER PLAN</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast">✓ COPIED TO CLIPBOARD</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+const state = {
+  niche: '',
+  bizName: '',
+  audience: '',
+  subNiche: '',
+  audienceSize: '',
+  goal: ''
+};
+
+let currentStep = 1;
+
+// ═══════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function goStep(n) {
+  if (n === 2 && !state.niche) { showToast('⚠ SELECT A NICHE FIRST', true); return; }
+  if (n === 3 && !document.getElementById('audience').value.trim()) {
+    showToast('⚠ DESCRIBE YOUR AUDIENCE', true); return;
+  }
+  if (n === 2) { state.bizName = document.getElementById('biz-name').value.trim(); }
+  if (n === 3) {
+    state.audience = document.getElementById('audience').value.trim();
+    state.subNiche = document.getElementById('sub-niche').value.trim();
+    state.audienceSize = document.getElementById('audience-size').value;
+  }
+
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-' + n).classList.add('active');
+  updateProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.classList.remove('active', 'done');
+    if (i < step) dot.classList.add('done');
+    else if (i === step) dot.classList.add('active');
+  }
+  for (let i = 1; i <= 3; i++) {
+    const conn = document.getElementById('conn-' + i);
+    conn.classList.toggle('done', i < step);
+  }
+}
+
+function selectNiche(el) {
+  document.querySelectorAll('.niche-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.niche = el.dataset.value;
+}
+
+function selectGoal(el) {
+  document.querySelectorAll('.goal-option').forEach(g => g.classList.remove('selected'));
+  el.classList.add('selected');
+  state.goal = el.dataset.value;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GENERATE
+// ═══════════════════════════════════════════════════════════════
+function generatePlan() {
+  if (!state.goal) { showToast('⚠ SELECT A PRIMARY GOAL', true); return; }
+  state.audience = document.getElementById('audience').value.trim();
+  state.subNiche = document.getElementById('sub-niche').value.trim();
+
+  document.getElementById('step-3').classList.remove('active');
+  document.getElementById('generating').classList.add('active');
+  updateProgress(4);
+
+  setTimeout(() => {
+    const plan = buildPlan(state);
+    document.getElementById('generating').classList.remove('active');
+    document.getElementById('form-card').style.display = 'none';
+    renderPlan(plan);
+    document.getElementById('progress-bar').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 1800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LOGIC ENGINE — switch/case per niche × goal
+// ═══════════════════════════════════════════════════════════════
+function buildPlan(s) {
+  const biz = s.bizName || 'Your Business';
+  const aud = s.audience || 'your target audience';
+  const sub = s.subNiche || s.niche;
+
+  let workflows = [], prompts = [], actionPlan = [], kpis = [], toolStack = [];
+
+  switch (s.niche) {
+
+    // ── E-COMMERCE ──────────────────────────────────────────
+    case 'ecommerce':
+      toolStack = ['Klaviyo', 'ChatGPT API', 'Zapier', 'Canva AI', 'Gorgias', 'Google Ads AI'];
+      switch (s.goal) {
+        case 'leads': case 'sales':
+          workflows = [
+            { icon: '🛒', name: 'AI Product Description Engine', tools: ['ChatGPT', 'Shopify Flow'], desc: 'Auto-generate SEO-optimized product descriptions at upload. Set a Zapier trigger → new product added → GPT-4 writes title, description, meta, and alt-text in brand voice. Cuts copy time from 45 min to 90 seconds per SKU.' },
+            { icon: '📧', name: 'Abandoned Cart Recovery AI', tools: ['Klaviyo', 'ChatGPT API'], desc: 'Build a 3-email sequence where email #1 is empathetic, email #2 adds social proof, email #3 adds urgency with a personalized discount. GPT personalizes subject lines per user segment dynamically.' },
+            { icon: '🎯', name: 'Dynamic Ad Copy Generator', tools: ['Google Ads AI', 'ChatGPT'], desc: 'Feed your top 10 SKUs + customer pain points into a batch prompt. Get 30 ad variations (headlines, descriptions) in 10 minutes. A/B test 3 versions simultaneously, use AI to analyze winners weekly.' },
+            { icon: '🤖', name: 'AI Customer Support Bot', tools: ['Gorgias', 'GPT-4'], desc: 'Train a GPT-powered bot on your FAQ, return policy, and order tracking. Resolves 60-70% of tickets without human involvement. Escalates complex queries with full context to your team.' },
+            { icon: '📊', name: 'Predictive Inventory Alerts', tools: ['ChatGPT', 'Google Sheets', 'Zapier'], desc: 'Feed sales velocity data weekly into a GPT analysis prompt. It flags SKUs at risk of stockout 3 weeks in advance and drafts supplier reorder emails automatically.' }
+          ];
+          prompts = [
+            { label: 'Product Description Generator', text: `You are a conversion-focused copywriter for "${biz}", a ${sub} brand. Write a product description for [PRODUCT NAME]. Include:\n1. A punchy headline (max 8 words)\n2. A 2-sentence emotional hook appealing to ${aud}\n3. 5 benefit-driven bullet points (not features)\n4. A SEO meta description (155 chars max)\n5. 3 alt-text suggestions for product images\nTone: ${sub.includes('luxury') ? 'aspirational and refined' : 'direct and persuasive'}. Output in clean markdown.` },
+            { label: 'Abandoned Cart Email Sequence', text: `Create a 3-email abandoned cart recovery sequence for "${biz}". Target customer: ${aud}.\n\nEmail 1 (1hr after abandonment): Empathetic, no discount, just a helpful reminder. Subject line A/B test: give 3 options.\nEmail 2 (24hrs): Add 2 customer testimonials + product benefits. Subject line: curiosity-driven.\nEmail 3 (48hrs): Final nudge with 10% off. Urgency without being pushy.\n\nFor each email include: Subject line, Preview text, Body copy (150 words max), CTA button text.` },
+          ];
+          break;
+
+        case 'content': case 'brand':
+          workflows = [
+            { icon: '📱', name: 'Social Content Repurposing System', tools: ['ChatGPT', 'Canva AI', 'Buffer'], desc: 'One product shoot → 30 pieces of content. Feed product images + 3 key benefits into GPT. It outputs Instagram captions, TikTok hooks, Pinterest descriptions, and blog intros. Schedule via Buffer auto-scheduler.' },
+            { icon: '✍️', name: 'AI Blog-to-Product Funnel', tools: ['ChatGPT', 'Surfer SEO', 'Shopify'], desc: 'Generate weekly SEO blog posts targeting buyer-intent keywords in your niche. Each post naturally links to 2-3 relevant products. GPT writes the outline, draft, and meta. Human reviews in 15 min.' },
+            { icon: '🎬', name: 'UGC Script Generator', tools: ['ChatGPT', 'TikTok Creative Center'], desc: 'Batch generate 10 UGC video scripts per week targeting different pain points of ${aud}. Include hook (0-3s), problem agitation (3-8s), solution/product (8-20s), CTA (20-30s) format.' },
+            { icon: '📩', name: 'Newsletter Content AI', tools: ['Klaviyo', 'ChatGPT'], desc: 'Weekly email newsletter drafted by AI in under 20 minutes. Feed it: this week\'s promotions, new arrivals, and one customer story. GPT structures and writes the full email with brand voice consistency.' },
+            { icon: '⭐', name: 'Review Response Automation', tools: ['Gorgias', 'ChatGPT', 'Zapier'], desc: 'Auto-generate personalized responses to all product reviews within 2 hours. Positive reviews get a brand-building reply. Negative reviews trigger a private resolution workflow + public empathetic reply.' }
+          ];
+          prompts = [
+            { label: 'Social Media Content Batch', text: `You are the social media strategist for "${biz}" in the ${sub} space. Create a 7-day content calendar targeting ${aud}.\n\nFor each day provide:\n- Platform: [Instagram / TikTok / Pinterest]\n- Content type: [Reel/Post/Story/Pin]\n- Hook (first line, max 8 words)\n- Caption body (80-120 words)\n- 5 relevant hashtags (mix of size)\n- One engagement question\n\nTheme for the week: [INSERT THEME]. Tone: relatable but authoritative. No emojis overload.` },
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '⚙️', name: 'Operations Autopilot', tools: ['Zapier', 'ChatGPT', 'Notion AI'], desc: 'Map your 5 most repetitive weekly tasks. Build Zapier flows for: order confirmation emails, supplier communication, weekly sales report generation, and social posting schedule. Saves 12+ hrs/week.' },
+            { icon: '📊', name: 'Weekly Business Intelligence Report', tools: ['ChatGPT', 'Google Sheets'], desc: 'Auto-pull weekly metrics into a Google Sheet. GPT analyzes the data and writes a 1-page executive summary with trends, warnings, and 3 recommended actions every Monday morning.' },
+            { icon: '🤝', name: 'Supplier Negotiation AI', tools: ['ChatGPT'], desc: 'Use GPT to draft supplier negotiation emails, price comparison tables, and contract review summaries. Saves legal review time and gives you negotiation leverage.' }
+          ];
+          prompts = [
+            { label: 'Operations Analysis Prompt', text: `Analyze the following weekly operations data for "${biz}" (${sub} e-commerce):\n\n[PASTE YOUR WEEKLY DATA HERE]\n\nProvide:\n1. Top 3 performance highlights\n2. Top 3 areas of concern with root cause hypothesis\n3. One automation opportunity I'm missing\n4. Recommended focus for next 7 days\n5. A one-paragraph executive summary I can share with my team\n\nBe specific. Use numbers. No fluff.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Foundation Setup', desc: 'Connect Zapier to Shopify. Install ChatGPT API. Audit your 5 highest-volume manual tasks.' },
+        { week: 'WEEK 2', title: 'Content Engine Launch', desc: 'Batch-generate 30 product descriptions. Set up abandoned cart email sequence. Create first AI ad copy set.' },
+        { week: 'WEEK 3', title: 'Automation Go-Live', desc: 'Launch customer support bot. Activate review response automation. Start weekly AI sales report.' },
+        { week: 'WEEK 4', title: 'Optimize & Scale', desc: 'Review A/B test results. Double down on best-performing ad copy. Expand AI to new product categories.' },
+        { week: 'MONTH 2', title: 'Full Automation Stack', desc: 'Predictive inventory live. All email flows automated. 80% of support tickets handled by AI. Focus purely on strategy.' }
+      ];
+      kpis = [
+        { value: '60%', label: 'Support Ticket Reduction' },
+        { value: '3.2x', label: 'Content Output' },
+        { value: '12hr', label: 'Weekly Time Saved' },
+        { value: '23%', label: 'Cart Recovery Lift' }
+      ];
+      break;
+
+    // ── LOCAL BUSINESS ───────────────────────────────────────
+    case 'local':
+      toolStack = ['Google Business Profile API', 'ChatGPT', 'Zapier', 'Mailchimp', 'Birdeye', 'Meta Ads'];
+      switch (s.goal) {
+        case 'leads': case 'brand':
+          workflows = [
+            { icon: '📍', name: 'Google Reviews Response System', tools: ['Birdeye', 'ChatGPT', 'Zapier'], desc: 'Auto-generate personalized, keyword-rich responses to every Google review within 30 minutes of posting. Positive reviews get a thank-you that subtly includes your top service keywords (great for local SEO). Negative reviews trigger a private resolution email and a public empathetic reply drafted by GPT.' },
+            { icon: '📅', name: 'AI Appointment Follow-Up Engine', tools: ['Zapier', 'ChatGPT', 'SMS API'], desc: 'Build a post-appointment sequence: SMS 2 hours after → "How was your experience?", Email day 3 → "We\'d love your review", SMS day 7 → "Book your next appointment". All copy AI-personalized by service type and customer name.' },
+            { icon: '🗺️', name: 'Local SEO Content Automation', tools: ['ChatGPT', 'Google Business', 'WordPress'], desc: 'Generate weekly Google Business Posts (500 chars, keyword-optimized) and one monthly "local area" blog post targeting long-tail keywords like "[Service] in [Neighborhood]". Builds local authority without an SEO agency.' },
+            { icon: '📣', name: 'Seasonal Campaign Generator', tools: ['ChatGPT', 'Canva AI', 'Mailchimp'], desc: 'Every 6 weeks, generate a full local marketing campaign: email sequence (3 emails), social post calendar (14 posts), Google Ads copy (10 variations), and offer landing page copy. All produced in 2 hours.' },
+            { icon: '🎁', name: 'Loyalty Program AI', tools: ['ChatGPT', 'Mailchimp', 'Zapier'], desc: 'Segment customers by visit frequency. AI writes personalized "We miss you" reactivation campaigns for churned customers, and VIP reward emails for your top 20% spenders. Outperforms generic batch-blast emails by 4x.' }
+          ];
+          prompts = [
+            { label: 'Google Review Response Generator', text: `You are the reputation manager for "${biz}", a local ${sub} business. Write a response to this Google review:\n\n[PASTE REVIEW HERE]\n\nGuidelines:\n- If positive: Thank them warmly, mention the specific service they praised, include 1-2 local SEO keywords naturally, end with an invitation to return.\n- If negative: Acknowledge without being defensive, apologize for their experience, offer to resolve offline (include phone/email), do NOT offer refunds publicly.\n- Max 100 words. Sound human, not corporate.\n- Never use the phrase "We strive for excellence".` },
+            { label: 'Local Lead Generation Ad Copy', text: `Create Meta ad copy for "${biz}", a local ${sub} serving ${aud} in [YOUR CITY].\n\nCreate 3 variations:\nVariation 1: Pain-point led (lead with their frustration)\nVariation 2: Social proof led (testimonial-style)\nVariation 3: Offer led (specific deal or guarantee)\n\nFor each variation:\n- Primary text (125 words max)\n- Headline (40 chars max)\n- Description (25 chars max)\n- CTA button: [Book Now / Get Quote / Call Now / Learn More]\n\nTarget radius: local customers within 15 miles. Tone: friendly, trustworthy, community-focused.` }
+          ];
+          break;
+
+        case 'sales': case 'retention':
+          workflows = [
+            { icon: '💬', name: 'AI Chat-to-Appointment Bot', tools: ['ManyChat', 'ChatGPT', 'Calendly'], desc: 'Deploy a GPT-powered chatbot on your website and Facebook page. It qualifies leads (asks about service needed, timeline, budget range), answers FAQs, then books them directly into your calendar. Converts cold visitors into booked appointments 24/7.' },
+            { icon: '📱', name: 'SMS Re-engagement Campaigns', tools: ['ChatGPT', 'SimpleTexting'], desc: 'Segment your customer list by last visit date. Customers 60+ days inactive receive an AI-crafted SMS with a time-sensitive offer. The message references their last service/purchase for a personal touch. Reactivates 15-25% of dormant customers.' },
+            { icon: '🔄', name: 'Upsell Sequence Automation', tools: ['Zapier', 'ChatGPT', 'Mailchimp'], desc: 'Post-purchase, an AI-driven email sequence recommends complementary services based on what was booked. E.g., after a basic service → recommend the premium package with a specific benefit explanation tailored to the service they just received.' },
+            { icon: '⭐', name: 'Referral Program AI', tools: ['ChatGPT', 'ReferralHero'], desc: 'Generate personalized referral invitation emails for each customer segment. Top customers receive VIP referral bonuses. New customers get a "bring a friend" first-visit discount. All copy personalized by AI for each segment.' }
+          ];
+          prompts = [
+            { label: 'Customer Re-engagement SMS', text: `Write 5 SMS re-engagement messages for "${biz}" (${sub}) targeting customers who haven't visited in 60+ days. Audience: ${aud}.\n\nRequirements:\n- Max 160 characters each\n- Include their first name placeholder: {FirstName}\n- One must include a specific offer (e.g. 20% off)\n- One must create FOMO (limited spots/time)\n- One must ask a question to spark curiosity\n- Tone: warm and personal, not salesy\n- Include a trackable link placeholder: {BookingLink}` }
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '⚙️', name: 'Admin Task Automation', tools: ['Zapier', 'ChatGPT', 'Google Sheets'], desc: 'Auto-generate weekly staff schedules, customer follow-up emails, and supplier orders using AI. Connect Google Calendar + Sheets + GPT for a fully automated back-office system.' },
+            { icon: '📊', name: 'Monthly Performance Analyzer', tools: ['ChatGPT', 'Google Analytics'], desc: 'Feed your monthly revenue, appointment, and review data into GPT. It writes a clear monthly report with growth insights and a prioritized action list for the next 30 days.' }
+          ];
+          prompts = [
+            { label: 'Monthly Business Review', text: `Analyze this month's data for "${biz}" local ${sub} business:\n\nRevenue: [X]\nNew customers: [X]\nReturning customers: [X]\nAverage review score: [X]\nTop service: [X]\nLowest performing service: [X]\n\nProvide:\n1. Month-over-month trend analysis\n2. Your top 3 growth opportunities for next month\n3. One operational improvement to implement immediately\n4. Suggested promotional offer for next 30 days based on the data\n\nKeep it under 400 words, use bullet points.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Digital Presence Audit', desc: 'Audit Google Business Profile. Set up automated review response system. Claim any unclaimed local directories.' },
+        { week: 'WEEK 2', title: 'Lead Capture System', desc: 'Deploy chat-to-appointment bot. Create lead magnet (AI-written checklist). Launch retargeting ad campaign.' },
+        { week: 'WEEK 3', title: 'Retention Workflows Live', desc: 'Launch SMS re-engagement for dormant customers. Set up post-visit follow-up sequence. Activate referral program.' },
+        { week: 'WEEK 4', title: 'Content & Authority', desc: 'Publish first local SEO blog post. Generate 4 weeks of Google Business posts. Start monthly newsletter.' },
+        { week: 'MONTH 2', title: 'Scale & Optimize', desc: 'Analyze first 30-day campaign data. Scale best-performing ad. Build seasonal campaign for next quarter.' }
+      ];
+      kpis = [
+        { value: '4.8★', label: 'Target Review Score' },
+        { value: '25%', label: 'Reactivation Rate' },
+        { value: '3x', label: 'Lead Response Speed' },
+        { value: '40%', label: 'Admin Time Saved' }
+      ];
+      break;
+
+    // ── AGENCY ───────────────────────────────────────────────
+    case 'agency':
+      toolStack = ['ChatGPT API', 'Make.com', 'Notion AI', 'Loom AI', 'HubSpot', 'Surfer SEO'];
+      switch (s.goal) {
+        case 'leads': case 'sales':
+          workflows = [
+            { icon: '🎯', name: 'AI Prospect Research Engine', tools: ['ChatGPT', 'Apollo.io', 'Clay'], desc: 'Build a Clay workflow: pull company data → GPT enriches with pain points, recent news, and competitor gaps → outputs a personalized 3-sentence cold email opener for each prospect. Scales personalized outreach to 200+ contacts/day.' },
+            { icon: '📄', name: 'Proposal Generation System', tools: ['ChatGPT', 'PandaDoc', 'Notion'], desc: 'Feed a discovery call transcript into GPT. It extracts key pain points, goals, and budget signals, then drafts a full proposal outline (problem statement, solution, case study selection, investment section) in 15 minutes. Human polish = 30 min total.' },
+            { icon: '🎬', name: 'Case Study Content Machine', tools: ['ChatGPT', 'Loom AI', 'Canva'], desc: 'After each successful project, run a 15-min client interview (record via Loom). Feed transcript to GPT. It produces: written case study, LinkedIn post, cold email reference, and pitch deck slide. One interview = 4 sales assets.' },
+            { icon: '📧', name: 'Cold Email Personalization at Scale', tools: ['ChatGPT API', 'Instantly.ai', 'Clay'], desc: 'Use GPT to write 5 unique first-line variants per prospect based on their LinkedIn activity, recent company news, or website copy. Run A/B tests across variants. 3-4x reply rates vs. generic sequences.' },
+            { icon: '🤝', name: 'AI Discovery Call Prep', tools: ['ChatGPT', 'Notion'], desc: 'Before every sales call, paste the prospect\'s website URL into GPT. It generates: a SWOT analysis of their current marketing, 5 insightful questions to ask, 3 quick wins you can offer, and a competitive positioning note. Closes more deals with zero extra research time.' }
+          ];
+          prompts = [
+            { label: 'Cold Outreach Personalization', text: `You are a senior account executive at "${biz}", a ${sub} agency. Write a cold email to [PROSPECT NAME] at [COMPANY].\n\nContext about them: [PASTE LINKEDIN BIO / RECENT NEWS / WEBSITE PAIN POINT]\nTarget audience they serve: ${aud}\n\nEmail structure:\n- Subject line: Ultra-specific, 6 words max, no clickbait\n- Line 1: A specific observation about their business (not a compliment)\n- Line 2: Bridge to a relevant result you've gotten for a similar company\n- Line 3: One soft CTA (suggest a 15-min call or ask one question)\n\nTone: Peer-to-peer, confident, curious. No "I hope this email finds you well". Max 80 words body.` },
+            { label: 'Proposal Writer from Discovery Notes', text: `Turn these discovery call notes into a professional agency proposal for "${biz}":\n\n[PASTE CALL NOTES]\n\nStructure the proposal as:\n1. SITUATION SUMMARY — their current state in 2 sentences\n2. THE GAP — what's at risk if they don't change\n3. OUR SOLUTION — 3 specific services with a one-line rationale each\n4. EXPECTED OUTCOMES — 3 measurable results within 90 days\n5. INVESTMENT OVERVIEW — leave pricing as [PLACEHOLDER]\n6. NEXT STEPS — one clear action\n\nTone: Confident, strategic, consultative. No buzzwords.` }
+          ];
+          break;
+
+        case 'content': case 'brand':
+          workflows = [
+            { icon: '✍️', name: 'White-Label Content Factory', tools: ['ChatGPT API', 'Surfer SEO', 'Notion'], desc: 'Build a GPT-powered content production system for clients. Create master brand voice documents per client. Use structured prompts to produce blog posts, social content, and email newsletters in each client\'s voice. Deliver 10x more content in the same billable hours.' },
+            { icon: '📊', name: 'Client Reporting Automation', tools: ['ChatGPT', 'Google Data Studio', 'Zapier'], desc: 'Pull monthly metrics from Google Analytics, Ads, and social into a dashboard. GPT analyzes the numbers, writes a plain-English performance summary with insights and recommendations, and populates your report template. Cuts reporting time from 3 hours to 25 minutes.' },
+            { icon: '🎙️', name: 'Podcast/Video Repurposing Engine', tools: ['Whisper AI', 'ChatGPT', 'Buffer'], desc: 'Client records a 30-min interview → Whisper transcribes → GPT extracts 10 social clips, 5 LinkedIn posts, 1 newsletter, 3 blog section ideas, 30 Twitter threads. One content recording session = 2 weeks of multi-platform content.' },
+            { icon: '🔍', name: 'SEO Content Sprint System', tools: ['Surfer SEO', 'ChatGPT', 'Ahrefs'], desc: 'Identify 10 target keywords in Ahrefs → run Surfer content brief → feed into structured GPT prompt with brand voice guidelines → human editor polishes → publish. Produces 5-8 ranking blog posts per week for clients at scale.' }
+          ];
+          prompts = [
+            { label: 'Brand Voice Content Creator', text: `You are writing content for one of "${biz}"'s clients in the ${sub} space. Their target audience is ${aud}.\n\nBrand voice: [PASTE CLIENT BRAND GUIDE OR DESCRIBE TONE]\n\nCreate the following content package:\n1. LinkedIn post (200 words, thought leadership angle)\n2. Instagram caption (100 words + 5 hashtags)\n3. Email newsletter intro (150 words, hook-driven)\n4. Blog post intro paragraph (100 words, SEO-friendly for keyword: [INSERT KEYWORD])\n\nAll 4 pieces must feel like they came from the same human author. Reference the audience's specific pain point: [INSERT PAIN POINT].` }
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '⚙️', name: 'Client Onboarding Automation', tools: ['Notion AI', 'Zapier', 'ChatGPT'], desc: 'New client signed → Zapier triggers → Notion workspace created → GPT generates kickoff agenda + intake questionnaire + project brief template. Client onboards in 48 hours instead of 2 weeks.' },
+            { icon: '📋', name: 'SOPs & Process Documentation', tools: ['ChatGPT', 'Notion AI', 'Loom'], desc: 'Record a Loom walkthrough of any process → GPT converts transcript to a step-by-step SOP with screenshots placeholders, decision trees, and QA checklists. Build an operations manual for your agency in days, not months.' }
+          ];
+          prompts = [
+            { label: 'Agency SOP Creator', text: `Convert this process description into a formal Standard Operating Procedure (SOP) for "${biz}" agency:\n\n[DESCRIBE THE PROCESS IN PLAIN LANGUAGE]\n\nFormat as:\n- SOP Title & Version Number\n- Purpose (1 sentence)\n- Scope (who this applies to)\n- Step-by-step instructions (numbered, max 2 sentences per step)\n- Decision tree: IF [situation] THEN [action]\n- Quality checks (3 checkboxes)\n- Common mistakes to avoid\n- Owner + Review Date\n\nTone: Clear, precise, actionable. Assume the reader is a new team member.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Prospect Research Pipeline', desc: 'Set up Clay + Apollo integration. Create first 10 personalized cold email openers. Book 5 discovery calls.' },
+        { week: 'WEEK 2', title: 'Content & Proposal Systems', desc: 'Build proposal template in PandaDoc with GPT integration. Create client brand voice docs for top 3 clients.' },
+        { week: 'WEEK 3', title: 'Delivery Automation', desc: 'Automate client reporting. Set up content production workflow. Document top 3 internal SOPs.' },
+        { week: 'WEEK 4', title: 'Scale Outreach', desc: 'Launch cold email campaign to 200+ prospects. Activate LinkedIn content machine. Review first proposal close rate.' },
+        { week: 'MONTH 2', title: 'Systematize & Productize', desc: 'Package your best-performing AI workflow as a service product. Create a case study. Raise your rates.' }
+      ];
+      kpis = [
+        { value: '5x', label: 'Content Output' },
+        { value: '3.5x', label: 'Proposal Reply Rate' },
+        { value: '15hr', label: 'Saved per Client/Mo' },
+        { value: '60%', label: 'Reporting Time Cut' }
+      ];
+      break;
+
+    // ── SAAS ─────────────────────────────────────────────────
+    case 'saas':
+      toolStack = ['ChatGPT API', 'Intercom AI', 'Notion AI', 'Make.com', 'Mixpanel', 'HubSpot'];
+      switch (s.goal) {
+        case 'leads': case 'sales':
+          workflows = [
+            { icon: '🔬', name: 'ICP Signal Detection System', tools: ['Clay', 'ChatGPT', 'Apollo'], desc: 'Define your Ideal Customer Profile (ICP). Use Clay to monitor job postings, LinkedIn signals, and tech stack changes indicating buying intent. GPT scores and prioritizes leads daily. Your SDR team only contacts warm, high-intent prospects.' },
+            { icon: '⚡', name: 'Demo Script Personalization', tools: ['ChatGPT', 'Gong', 'Salesforce'], desc: 'Before each product demo, feed the prospect\'s company data, use case, and pain points into GPT. It generates a personalized demo script highlighting the exact features that matter most to that specific buyer. Close rates increase by 30-40%.' },
+            { icon: '📝', name: 'Free Trial Activation Sequences', tools: ['Intercom AI', 'ChatGPT', 'Mixpanel'], desc: 'Trigger behavior-based email sequences during the trial period. User activated feature X → send email showing feature Y. User hasn\'t logged in for 3 days → send a personalized activation nudge written by GPT based on their signup data.' },
+            { icon: '📊', name: 'Product-Led Growth Content Engine', tools: ['ChatGPT', 'Ahrefs', 'Webflow'], desc: 'Build a "solution-aware" content moat. GPT generates SEO articles targeting "[Your Feature] alternative", "[Competitor] vs [You]", and "how to [solve problem]" keywords. Drives high-intent organic sign-ups without paid acquisition costs.' },
+            { icon: '🤝', name: 'Churn Prediction & Save Campaigns', tools: ['Mixpanel', 'ChatGPT', 'Intercom'], desc: 'Identify usage drop patterns in Mixpanel (logins, feature use, support tickets). Flag at-risk accounts 30 days before likely churn. GPT drafts personalized outreach from the founder/CSM with a specific retention offer.' }
+          ];
+          prompts = [
+            { label: 'ICP-Based Cold Outreach', text: `You are a SaaS sales specialist for "${biz}", targeting ${aud} in the ${sub} space.\n\nWrite a cold LinkedIn message and cold email for a prospect with this profile:\n- Role: [JOB TITLE]\n- Company: [COMPANY]\n- Recent signal: [e.g. just raised Series A / hiring 10 engineers / posted about X problem]\n\nLinkedIn DM (max 300 chars):\n- Reference the signal\n- Ask one relevant question\n- No pitch in the first message\n\nCold Email (max 100 words):\n- Subject: 6 words, curiosity-driven\n- Body: signal → insight → one-line value prop → soft CTA\n\nDo NOT: mention features, use "I wanted to reach out", start with compliments.` },
+            { label: 'Free Trial Activation Email', text: `Write a behavioral trigger email for "${biz}" SaaS targeting ${aud}.\n\nTrigger event: [USER COMPLETED X / HASN'T LOGGED IN FOR 3 DAYS / REACHED USAGE LIMIT]\n\nEmail goal: Get them to [COMPLETE ACTIVATION STEP]\n\nWrite:\n- Subject line (test 3 options: direct, question, benefit)\n- Preview text\n- Email body (120 words max)\n- One CTA button with text\n\nPersonalization tokens: {first_name}, {company_name}, {days_in_trial}, {feature_not_used}\n\nTone: Helpful, not pushy. Write like a human product manager who genuinely wants them to succeed.` }
+          ];
+          break;
+
+        case 'retention': case 'ops':
+          workflows = [
+            { icon: '🛡️', name: 'AI Customer Success Automation', tools: ['Intercom AI', 'ChatGPT', 'Mixpanel'], desc: 'Build QBR (Quarterly Business Review) documents for top accounts in 20 minutes. Feed account usage data into GPT → outputs a full QBR deck with metrics, wins, product roadmap alignment, and expansion opportunities. Scales CSM capacity by 3x.' },
+            { icon: '📖', name: 'Dynamic Help Center Generator', tools: ['ChatGPT', 'Intercom', 'Notion'], desc: 'Every time a new feature ships, GPT automatically generates: a help center article, an in-app tooltip, a changelog email, and a "what\'s new" notification. Documentation stays current without a dedicated tech writer.' },
+            { icon: '🔄', name: 'Feedback-to-Roadmap Pipeline', tools: ['ChatGPT', 'Canny', 'Notion'], desc: 'GPT analyzes all support tickets, NPS responses, and feature requests weekly. It identifies patterns, groups requests by theme, and produces a prioritized product feedback report with customer verbatims. PM decisions backed by AI-synthesized data.' },
+            { icon: '🎓', name: 'Onboarding Flow Optimizer', tools: ['ChatGPT', 'Appcues', 'Mixpanel'], desc: 'Analyze onboarding funnel drop-off points. GPT generates A/B test hypotheses for in-app messaging at each friction point. Creates multiple tooltip/modal variations. Track which AI-generated copy drives the highest activation rates.' }
+          ];
+          prompts = [
+            { label: 'Churn Risk Intervention Email', text: `Write a high-stakes customer retention email from the founder of "${biz}" to an at-risk SaaS customer.\n\nAccount details:\n- Company: {company_name}\n- Current plan: {plan_type}\n- Last login: {days_since_login} days ago\n- Feature engagement: LOW (only using {active_features})\n- Contract renewal: {days_to_renewal} days away\n\nGoal: Re-engage, understand their blockers, and prevent cancellation.\n\nRequirements:\n- Sound genuine, not automated\n- Acknowledge their reduced usage without being accusatory\n- Offer one concrete value (free 1:1 training / custom setup call / exclusive feature)\n- Ask a direct question to open conversation\n- Max 180 words. From: [Founder First Name]` }
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '⚙️', name: 'Automated Sprint Documentation', tools: ['Notion AI', 'ChatGPT', 'Jira'], desc: 'At end of each sprint, GPT converts standup notes and ticket summaries into: a sprint recap doc, a stakeholder update email, and a changelog summary. 2-hour documentation task completed in 10 minutes.' },
+            { icon: '📊', name: 'Investor Update Generator', tools: ['ChatGPT', 'Google Sheets'], desc: 'Feed your monthly metrics (MRR, churn, CAC, LTV, NPS) into GPT. It writes a compelling investor update in Paul Graham narrative style with the key metrics, challenges, and asks clearly structured.' }
+          ];
+          prompts = [
+            { label: 'Investor Monthly Update', text: `Write a monthly investor update email for "${biz}" SaaS (${sub}).\n\nMetrics this month:\n- MRR: [X] (vs last month: [X])\n- New customers: [X]\n- Churn: [X%]\n- NPS score: [X]\n- Key product milestone: [X]\n- Top challenge: [X]\n\nFormat:\n1. One punchy opening headline (the most important thing this month)\n2. The Numbers (table format)\n3. What Worked (3 bullets)\n4. What Didn't (1-2 honest bullets)\n5. Focus for Next Month (3 priorities)\n6. Ask (specific help needed from investors)\n\nTone: Transparent, confident, founder voice. Max 400 words.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Data & Tooling Setup', desc: 'Integrate Mixpanel event tracking. Set up Clay for ICP monitoring. Connect Intercom AI for in-app messaging.' },
+        { week: 'WEEK 2', title: 'Sales Automation Live', desc: 'Launch ICP signal detection. Create 5 personalized demo scripts. Set up trial activation email sequences.' },
+        { week: 'WEEK 3', title: 'Retention System Built', desc: 'Churn prediction model active. QBR automation for top 10 accounts. Help center auto-update system deployed.' },
+        { week: 'WEEK 4', title: 'Content & SEO Engine', desc: 'Publish first 5 SEO articles. Launch competitor comparison pages. Set up feedback-to-roadmap pipeline.' },
+        { week: 'MONTH 2', title: 'Full Growth Loop', desc: 'PLG content driving organic sign-ups. Trial-to-paid optimization tested. Monthly investor update system running.' }
+      ];
+      kpis = [
+        { value: '30%', label: 'Trial-to-Paid Lift' },
+        { value: '3x', label: 'CSM Account Capacity' },
+        { value: '-40%', label: 'Churn Rate Goal' },
+        { value: '10hr', label: 'Weekly Ops Saved' }
+      ];
+      break;
+
+    // ── FREELANCER ───────────────────────────────────────────
+    case 'freelancer':
+      toolStack = ['ChatGPT', 'Notion AI', 'Zapier', 'Calendly', 'Bonsai', 'Loom'];
+      switch (s.goal) {
+        case 'leads': case 'sales':
+          workflows = [
+            { icon: '💼', name: 'Portfolio Case Study Machine', tools: ['ChatGPT', 'Notion', 'Framer'], desc: 'Transform each completed project into a compelling case study in 30 minutes. Feed GPT the project brief, your process, and results. It outputs: problem/solution narrative, 3 key results with metrics, a LinkedIn post announcing it, and a portfolio page description.' },
+            { icon: '📧', name: 'Proposal Personalization Engine', tools: ['ChatGPT', 'Bonsai', 'Notion'], desc: 'Never send a generic proposal again. Paste the job posting or client brief into GPT. It identifies their 3 core priorities, drafts a 500-word proposal opening that mirrors their language, and suggests a strategic angle competitors won\'t take.' },
+            { icon: '🎯', name: 'Niche Authority Content System', tools: ['ChatGPT', 'LinkedIn', 'Substack'], desc: 'Post 3x per week on LinkedIn targeting your ideal client. GPT generates a week\'s content in 30 minutes: one contrarian opinion post, one case study carousel, one practical tip. Positions you as the go-to expert in your niche.' },
+            { icon: '🔗', name: 'Inbound Lead Qualifier', tools: ['ChatGPT', 'Typeform', 'Calendly'], desc: 'Create an AI-powered intake form. Prospects fill out a 5-question form → GPT analyzes answers → auto-scores lead quality (A/B/C) → A leads get a direct booking link, B leads get a nurture email, C leads get a polite redirection.' },
+            { icon: '💰', name: 'Rate Negotiation Intelligence', tools: ['ChatGPT'], desc: 'Before every negotiation, feed GPT: the project scope, the client\'s company size, your target rate, and their budget indication. GPT provides a negotiation script, anchoring strategy, the 3 best counter-arguments, and how to frame your value.' }
+          ];
+          prompts = [
+            { label: 'Winning Proposal Opener', text: `You are a top 1% freelancer in ${sub}. Write a personalized proposal opening for this job posting:\n\n[PASTE JOB POSTING OR CLIENT BRIEF]\n\nMy background: ${aud}\n\nProposal structure:\n1. Opening line: Show you READ their specific brief (reference one detail). No "I'm writing to express my interest".\n2. Mirror their problem back to them in 2 sentences\n3. One relevant past result with a number ("I helped [TYPE OF CLIENT] achieve [RESULT] in [TIMEFRAME]")\n4. One strategic insight they haven't considered (this is your differentiator)\n5. Soft CTA: "Happy to jump on a 20-min call to explore this further"\n\nMax 200 words. Confident, direct, no fluff.` },
+            { label: 'LinkedIn Thought Leadership Post', text: `Write a LinkedIn post for a freelance ${sub} specialist targeting ${aud}.\n\nPost type: [Choose: Contrarian take / Lessons learned story / Practical how-to / Case study result]\n\nTopic: [ENTER TOPIC]\n\nFormat:\n- Hook (first line that stops the scroll — no questions, no "I'm excited to share")\n- 3-5 short paragraphs with line breaks (LinkedIn formatting)\n- One actionable takeaway\n- Engagement question at the end\n- 3 hashtags (niche, not generic)\n\nTone: Direct, first-person, slightly provocative. Write like a smart practitioner, not a content marketer.` }
+          ];
+          break;
+
+        case 'ops': case 'retention':
+          workflows = [
+            { icon: '📋', name: 'AI Client Management System', tools: ['Notion AI', 'ChatGPT', 'Zapier'], desc: 'Build a Notion workspace where every client project has: auto-generated SOW, weekly update template, invoice reminder automation, and a feedback request sequence. Onboard new clients in 2 hours instead of 2 days.' },
+            { icon: '⏱️', name: 'Time-Blocking & Prioritization AI', tools: ['ChatGPT', 'Notion', 'Google Calendar'], desc: 'Every Monday morning, dump your task list into GPT. It organizes tasks by revenue impact and deadline, creates a time-blocked calendar schedule, identifies 3 tasks to eliminate or delegate, and flags any scope creep in current projects.' },
+            { icon: '📈', name: 'Client Upsell Identifier', tools: ['ChatGPT', 'Notion'], desc: 'After each project milestone, GPT analyzes what was delivered vs. what the client still needs. Generates a tailored expansion pitch: one new service that logically follows from the current work, with a specific outcome promise.' },
+            { icon: '🔁', name: 'Retainer Proposal Generator', tools: ['ChatGPT', 'Bonsai'], desc: 'After a one-off project, GPT drafts a retainer proposal based on the ongoing needs identified during the project. Includes 3 retainer tiers (light/standard/premium) with specific deliverables and pricing logic.' }
+          ];
+          prompts = [
+            { label: 'Retainer Pitch After Project', text: `Write a retainer proposal email from me (a ${sub} freelancer) to a client after completing a successful project.\n\nProject we completed: [DESCRIBE PROJECT AND RESULTS]\nClient business: ${aud} company in ${sub}\nMy goal: Transition them to a monthly retainer\n\nEmail structure:\n- Subject: Not "Retainer Proposal" — make it outcome-focused\n- Opening: Celebrate the project win with a specific result\n- Bridge: What ongoing challenges remain (that they'll face without you)\n- 3 Retainer Tiers:\n  · Essentials: [X hrs/month] — [core deliverables] — $[price]\n  · Growth: [Y hrs/month] — [more deliverables] — $[price]\n  · Partner: [Z hrs/month] — [premium access] — $[price]\n- CTA: 20-min call to discuss\n\nTone: Confident, value-led. Make keeping me feel like the obvious choice.` }
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '💬', name: 'Client Communication Templates', tools: ['ChatGPT', 'Notion'], desc: 'Build a library of AI-crafted email templates for: project kickoff, scope change requests, late payment follow-ups, feedback requests, project handoffs. Never stare at a blank email again.' }
+          ];
+          prompts = [
+            { label: 'Scope Creep Response Email', text: `Write a professional email to a client who has requested work outside the original project scope for "${biz}" (${sub} freelancer).\n\nOriginal scope: [DESCRIBE ORIGINAL AGREEMENT]\nRequested addition: [DESCRIBE WHAT THEY ASKED]\n\nEmail goal: Decline to do it for free while preserving the relationship and offering a paid path forward.\n\nTone: Firm but warm. Do not apologize for charging for extra work.\nMax 150 words. Include one line acknowledging their goal before redirecting.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Brand & Portfolio', desc: 'Write 3 AI-powered case studies. Update LinkedIn headline and about section. Create intake form.' },
+        { week: 'WEEK 2', title: 'Outreach System', desc: 'Generate 4 weeks of LinkedIn content. Send 20 personalized proposals using GPT templates. Set up referral ask sequence.' },
+        { week: 'WEEK 3', title: 'Operations Streamlined', desc: 'Build Notion client system. Create all email templates. Set up automated invoice + follow-up system.' },
+        { week: 'WEEK 4', title: 'Raise Your Rates', desc: 'Use AI negotiation intel. Pitch retainer to top 2 current clients. Decline low-value work confidently.' },
+        { week: 'MONTH 2', title: 'Sustainable Pipeline', desc: 'Consistent inbound via content. 1-2 retainer clients secured. Fully automated back-office. Focus on delivery.' }
+      ];
+      kpis = [
+        { value: '2x', label: 'Hourly Rate Target' },
+        { value: '40%', label: 'Proposal Win Rate' },
+        { value: '8hr', label: 'Admin Saved/Week' },
+        { value: '3mo', label: 'Forward Pipeline Goal' }
+      ];
+      break;
+
+    // ── COACH / CREATOR ──────────────────────────────────────
+    case 'coach':
+      toolStack = ['ChatGPT', 'ConvertKit', 'Kajabi', 'Canva AI', 'Descript', 'ManyChat'];
+      switch (s.goal) {
+        case 'leads': case 'brand':
+          workflows = [
+            { icon: '🎓', name: 'Lead Magnet Creation Engine', tools: ['ChatGPT', 'Canva AI', 'ConvertKit'], desc: 'GPT generates 5 lead magnet concepts targeting your audience\'s top pain points. For the winning concept, it writes the full guide (3,000 words), email capture copy, landing page headline variants, and a 5-email welcome sequence. Full lead funnel in 1 day.' },
+            { icon: '📺', name: 'YouTube/Podcast Content System', tools: ['ChatGPT', 'Descript', 'TubeBuddy'], desc: 'Record once, distribute everywhere. Feed your video transcript to GPT → outputs: YouTube description, chapters, blog post, email newsletter, 5 social clips script, and a Pinterest strategy. One hour of recording = 2 weeks of content.' },
+            { icon: '💌', name: 'Email List Growth Automation', tools: ['ManyChat', 'ChatGPT', 'ConvertKit'], desc: 'ManyChat Instagram DM automation: user comments a keyword → they receive a DM with your lead magnet. GPT writes 10 keyword trigger variations per campaign. Grow your email list by 50-200 subscribers per viral post.' },
+            { icon: '🧲', name: 'Webinar Funnel AI', tools: ['ChatGPT', 'Zoom', 'ConvertKit'], desc: 'GPT writes your complete webinar: hook intro script, 3-content teaching points, strategic story framework, offer presentation, and objection-handling Q&A responses. Perfect webinar script delivered in 2 hours instead of 2 weeks of planning.' },
+            { icon: '🌟', name: 'Testimonial & Social Proof Engine', tools: ['ChatGPT', 'Canva AI', 'Instagram'], desc: 'Automate your proof game. GPT transforms raw client testimonials into: formatted quote graphics, before/after transformation stories, video script prompts for clients, and DM follow-ups to request video testimonials from happy clients.' }
+          ];
+          prompts = [
+            { label: 'Lead Magnet + Landing Page Copy', text: `You are a conversion copywriter for "${biz}", a ${sub} brand targeting ${aud}.\n\nCreate a complete lead magnet package:\n\n1. LEAD MAGNET TITLE (5 options, each promising a specific transformation)\n2. LANDING PAGE HEADLINE (benefit + timeframe + for whom)\n3. LANDING PAGE SUBHEADLINE (overcome objection + amplify desire)\n4. 5 BULLET POINTS for the "what you'll learn" section\n5. CTA BUTTON TEXT (3 options, action + benefit format)\n6. WELCOME EMAIL SUBJECT LINE (when they sign up)\n7. WELCOME EMAIL BODY (200 words, deliver the win, tease next email)\n\nFormula: The promise must be specific, fast, and for a clear person. "Discover success" is not acceptable.` },
+            { label: 'Course/Offer Sales Page', text: `Write a sales page for "${biz}"'s flagship offer targeting ${aud} in the ${sub} space.\n\nOffer name: [NAME]\nPrice point: [PRICE]\nMain promise: [THE TRANSFORMATION]\n\nSales page structure:\n1. HERO headline (outcome + timeframe + without the thing they hate)\n2. PROBLEM section: Paint the pain in 150 words (be specific, not generic)\n3. STORY BRIDGE: Your credibility + the shift moment (100 words)\n4. SOLUTION INTRO: The method name + why it's different\n5. MODULE/OUTCOME BREAKDOWN: 5 bullet points\n6. WHO THIS IS FOR vs. NOT FOR (each 3 bullets)\n7. TESTIMONIAL PLACEMENT prompts [3 spots]\n8. FAQ (5 most common objections answered)\n9. GUARANTEE section\n10. CLOSING CTA (create urgency without false scarcity)\n\nTone: Direct, empathetic, belief-shifting. No hype.` }
+          ];
+          break;
+
+        default:
+          workflows = [
+            { icon: '⚙️', name: 'Course Content Production System', tools: ['ChatGPT', 'Kajabi', 'Descript'], desc: 'GPT creates complete course outlines, lesson scripts, workbook exercises, and quiz questions from your expert knowledge. Reduce course creation time from months to weeks.' },
+            { icon: '📊', name: 'Community Engagement AI', tools: ['ChatGPT', 'Circle', 'ManyChat'], desc: 'GPT generates weekly discussion prompts, live Q&A question starters, and welcome messages for new community members. Keep your paid community thriving on autopilot.' }
+          ];
+          prompts = [
+            { label: 'Course Curriculum Builder', text: `You are a curriculum designer for "${biz}", a ${sub} coaching program targeting ${aud}.\n\nCreate a complete 6-module course curriculum for this transformation:\n[THE BEFORE STATE] → [THE AFTER STATE]\n\nFor each of the 6 modules provide:\n- Module title (compelling, outcome-focused)\n- The core promise of this module\n- 3-4 lesson titles (specific and actionable)\n- One exercise/implementation activity\n- One "quick win" the student gets by end of module\n\nThe curriculum arc must follow: Problem Awareness → Mindset Shift → Foundation → Core Skill 1 → Core Skill 2 → Integration + Scaling\n\nMake it feel like a journey, not a list of topics.` }
+          ];
+      }
+      actionPlan = [
+        { week: 'WEEK 1', title: 'Lead Magnet Launch', desc: 'Create AI-generated lead magnet. Build ConvertKit sequence. Set up ManyChat DM automation on Instagram.' },
+        { week: 'WEEK 2', title: 'Content Engine Start', desc: 'Batch 4 weeks of social content. Produce first YouTube/podcast episode. Write email newsletters 1-4.' },
+        { week: 'WEEK 3', title: 'Offer Creation', desc: 'Finalize core offer. Write sales page using AI templates. Set up checkout and delivery system.' },
+        { week: 'WEEK 4', title: 'Launch Campaign', desc: 'Run 5-day launch email sequence. Host free training webinar. Collect first 5 testimonials.' },
+        { week: 'MONTH 2', title: 'Scale & Optimize', desc: 'Analyze list growth and conversion rates. Create next lead magnet. Plan group coaching program.' }
+      ];
+      kpis = [
+        { value: '1K+', label: 'Email Sub Goal' },
+        { value: '5%', label: 'Email-to-Sale Rate' },
+        { value: '10x', label: 'Content Output' },
+        { value: '4hr', label: 'Content/Week Max' }
+      ];
+      break;
+
+    default:
+      workflows = [{ icon: '⚙️', name: 'Custom AI Workflow', tools: ['ChatGPT'], desc: 'Build your custom workflow based on your specific needs.' }];
+      prompts = [{ label: 'General Business Strategy', text: 'Describe your business and main challenge. Ask ChatGPT for a specific, actionable strategy.' }];
+      actionPlan = [{ week: 'WEEK 1', title: 'Start Here', desc: 'Define your top 3 business priorities and map them to AI tools.' }];
+      kpis = [{ value: 'TBD', label: 'Set Your KPIs' }];
+  }
+
+  return { workflows, prompts, actionPlan, kpis, toolStack, biz, aud, sub };
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════════
+function renderPlan(plan) {
+  const nicheLabels = { ecommerce: 'E-Commerce', local: 'Local Business', agency: 'Agency', saas: 'SaaS/Tech', freelancer: 'Freelancer', coach: 'Coach/Creator' };
+  const goalLabels = { leads: 'Generate Leads', sales: 'Increase Sales', content: 'Scale Content', retention: 'Improve Retention', ops: 'Automate Ops', brand: 'Build Brand' };
+
+  document.getElementById('plan-meta').innerHTML = `
+    <span class="sys-tag badge-niche">${nicheLabels[state.niche] || state.niche}</span>
+    <span class="sys-tag badge-goal">${goalLabels[state.goal] || state.goal}</span>
+    <span class="sys-tag">${plan.biz}</span>
+  `;
+
+  let html = '';
+
+  // ── TOOL STACK ──
+  html += `
+  <div class="section-block">
+    <div class="section-header">
+      <div class="section-num">⚡</div>
+      <div class="section-title">Recommended AI Tool Stack</div>
+    </div>
+    <div class="section-body">
+      ${plan.toolStack.map(t => `<span class="sys-tag">${t}</span>`).join('')}
+      <p style="font-size:13px;color:var(--text-muted);margin-top:12px;font-family:'Share Tech Mono',monospace;letter-spacing:0.5px;">→ These tools form the core infrastructure for your AI automation system. Most have free tiers to start.</p>
+    </div>
+  </div>`;
+
+  // ── WORKFLOWS ──
+  html += `
+  <div class="section-block">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">AI Workflow Automations</div>
+    </div>
+    <div class="section-body">
+      ${plan.workflows.map(w => `
+        <div class="workflow-item">
+          <div class="workflow-icon">${w.icon}</div>
+          <div class="workflow-content">
+            <div class="workflow-name">${w.name}</div>
+            <div class="workflow-desc">${w.desc}</div>
+            ${w.tools.map(t => `<span class="workflow-tool">${t}</span>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+
+  // ── PROMPTS ──
+  html += `
+  <div class="section-block">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">Copy-Paste ChatGPT Prompts</div>
+    </div>
+    <div class="section-body">
+      ${plan.prompts.map(p => `
+        <div class="prompt-block">
+          <div class="prompt-label">▸ ${p.label}</div>
+          <button class="copy-prompt-btn" onclick="copyPrompt(this)">COPY</button>
+          <pre class="prompt-text">${escapeHtml(p.text)}</pre>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+
+  // ── ACTION PLAN ──
+  html += `
+  <div class="section-block">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">90-Day Action Plan</div>
+    </div>
+    <div class="section-body">
+      ${plan.actionPlan.map(a => `
+        <div class="action-plan-item">
+          <div class="action-week">${a.week}</div>
+          <div class="action-content">
+            <div class="action-title">${a.title}</div>
+            <div class="action-desc">${a.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+
+  // ── KPIs ──
+  html += `
+  <div class="section-block">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">Target Performance Metrics</div>
+    </div>
+    <div class="section-body">
+      <div class="kpi-grid">
+        ${plan.kpis.map(k => `
+          <div class="kpi-card">
+            <div class="kpi-value">${k.value}</div>
+            <div class="kpi-label">${k.label}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('plan-content').innerHTML = html;
+  document.getElementById('output-panel').classList.add('visible');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyPrompt(btn) {
+  const text = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ DONE';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyToClipboard() {
+  const content = document.getElementById('plan-content');
+  const text = content.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✓ PLAN COPIED TO CLIPBOARD');
+  });
+}
+
+function downloadPDF() {
+  const nicheLabels = { ecommerce: 'E-Commerce', local: 'Local Business', agency: 'Agency', saas: 'SaaS-Tech', freelancer: 'Freelancer', coach: 'Coach-Creator' };
+  const goalLabels = { leads: 'Generate-Leads', sales: 'Increase-Sales', content: 'Scale-Content', retention: 'Improve-Retention', ops: 'Automate-Ops', brand: 'Build-Brand' };
+
+  const biz = state.bizName || 'Business';
+  const content = document.getElementById('plan-content').innerHTML;
+  const meta = document.getElementById('plan-meta').innerHTML;
+
+  const htmlContent = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Business Plan — ${biz}</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Rajdhani', sans-serif; background: #030508; color: #e8f4f8; padding: 40px; font-size: 14px; }
+  h1 { font-family: 'Orbitron', monospace; font-size: 24px; color: #00f5ff; letter-spacing: 4px; margin-bottom: 8px; }
+  .subtitle { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #7ab3c8; letter-spacing: 2px; margin-bottom: 24px; }
+  .sys-tag { font-family: 'Share Tech Mono', monospace; font-size: 10px; background: rgba(0,245,255,0.05); border: 1px solid rgba(0,245,255,0.15); color: #00f5ff; padding: 3px 8px; display: inline-block; margin-right: 6px; margin-bottom: 6px; }
+  .badge-niche { background: rgba(255,0,110,0.08); border-color: rgba(255,0,110,0.25); color: #ff006e; }
+  .badge-goal { background: rgba(255,215,0,0.08); border-color: rgba(255,215,0,0.25); color: #ffd700; }
+  .section-block { margin-bottom: 24px; border: 1px solid #0d2535; }
+  .section-header { background: #101f30; padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #0d2535; }
+  .section-num { font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700; color: #030508; background: #00f5ff; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .section-title { font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #00f5ff; text-transform: uppercase; }
+  .section-body { padding: 16px; }
+  .workflow-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #0d2535; }
+  .workflow-item:last-child { border-bottom: none; }
+  .workflow-icon { font-size: 18px; flex-shrink: 0; }
+  .workflow-name { font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700; color: #00ff88; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .workflow-desc { font-size: 13px; color: #7ab3c8; line-height: 1.5; margin-bottom: 6px; }
+  .workflow-tool { font-family: 'Share Tech Mono', monospace; font-size: 9px; background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2); color: #00ff88; padding: 2px 6px; margin: 1px 3px 1px 0; display: inline-block; }
+  .prompt-block { background: #060b12; border: 1px solid rgba(191,0,255,0.2); border-left: 3px solid #bf00ff; padding: 14px 16px; margin-bottom: 14px; }
+  .prompt-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #bf00ff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .prompt-text { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #7ab3c8; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .action-plan-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #0d2535; align-items: flex-start; }
+  .action-plan-item:last-child { border-bottom: none; }
+  .action-week { font-family: 'Orbitron', monospace; font-size: 8px; font-weight: 700; color: #030508; background: #ffd700; padding: 3px 7px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .action-title { font-size: 14px; font-weight: 700; color: #e8f4f8; margin-bottom: 3px; }
+  .action-desc { font-size: 12px; color: #3a6478; line-height: 1.4; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi-card { background: #0a1220; border: 1px solid #0d2535; padding: 14px; text-align: center; }
+  .kpi-value { font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 900; color: #ff006e; margin-bottom: 4px; }
+  .kpi-label { font-size: 10px; color: #3a6478; text-transform: uppercase; letter-spacing: 1px; font-family: 'Share Tech Mono', monospace; }
+  .copy-prompt-btn { display: none; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<h1>PRO AI BUSINESS ARCHITECT</h1>
+<p class="subtitle">// AI-Generated Strategy Plan //</p>
+<div style="margin-bottom:24px;">${meta}</div>
+${content}
+<p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#3a6478;margin-top:32px;letter-spacing:1px;">Generated by Pro AI Business Architect · ${new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}</p>
+</body></html>`;
+
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `AI-Plan-${nicheLabels[state.niche] || 'Business'}-${goalLabels[state.goal] || 'Plan'}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('⬇ PLAN DOWNLOADED AS HTML');
+}
+
+let toastTimer;
+function showToast(msg, isWarning = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = isWarning ? 'var(--neon-orange)' : 'var(--neon-green)';
+  t.style.color = isWarning ? 'var(--neon-orange)' : 'var(--neon-green)';
+  t.style.boxShadow = isWarning ? '0 0 20px rgba(255,106,0,0.3)' : '0 0 20px rgba(0,255,136,0.3)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function restart() {
+  state.niche = ''; state.bizName = ''; state.audience = '';
+  state.subNiche = ''; state.audienceSize = ''; state.goal = '';
+  currentStep = 1;
+
+  document.querySelectorAll('.niche-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.goal-option').forEach(g => g.classList.remove('selected'));
+  document.getElementById('biz-name').value = '';
+  document.getElementById('audience').value = '';
+  document.getElementById('sub-niche').value = '';
+  document.getElementById('audience-size').value = '';
+  document.getElementById('generating').classList.remove('active');
+
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('step-' + i).classList.remove('active');
+  }
+  document.getElementById('step-1').classList.add('active');
+  updateProgress(1);
+
+  document.getElementById('form-card').style.display = '';
+  document.getElementById('output-panel').classList.remove('visible');
+  document.getElementById('progress-bar').style.display = '';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
